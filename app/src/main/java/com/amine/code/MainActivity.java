@@ -1,154 +1,201 @@
 package com.amine.code;
 
-import android.app.Activity;
-import android.os.Bundle;
+import android.app.*;
+import android.os.*;
 import android.graphics.Color;
-import android.view.Gravity;
+import android.view.*;
 import android.widget.*;
-import java.util.regex.*;
+import android.text.*;
+import java.io.*;
 
 public class MainActivity extends Activity {
 
     EditText editor;
-    TextView result;
+    TextView output;
+    LinearLayout layout;
+
+    int green = Color.rgb(0, 230, 160);
+    int dark = Color.rgb(15, 20, 35);
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
 
-        LinearLayout layout = new LinearLayout(this);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setPadding(20, 25, 20, 20);
-        layout.setBackgroundColor(Color.rgb(15, 20, 35));
+        layout = new LinearLayout(this);
+        layout.setOrientation(1);
+        layout.setPadding(16, 20, 16, 16);
+        layout.setBackgroundColor(dark);
 
         TextView title = new TextView(this);
         title.setText("AMINE CODE PRO");
         title.setTextSize(26);
-        title.setTextColor(Color.rgb(0, 220, 160));
+        title.setTextColor(green);
         title.setGravity(Gravity.CENTER);
         layout.addView(title);
 
-        TextView subtitle = new TextView(this);
-        subtitle.setText("لغة البرمجة AMINE");
-        subtitle.setTextColor(Color.WHITE);
-        subtitle.setGravity(Gravity.CENTER);
-        layout.addView(subtitle);
+        TextView sub = new TextView(this);
+        sub.setText("بيئة البرمجة العربية | AMINE 2.0");
+        sub.setTextColor(Color.WHITE);
+        sub.setGravity(Gravity.CENTER);
+        layout.addView(sub);
 
         editor = new EditText(this);
         editor.setTextColor(Color.WHITE);
         editor.setHintTextColor(Color.GRAY);
-        editor.setHint("اكتب أوامر AMINE هنا");
+        editor.setHint("اكتب أوامر AMINE هنا...");
         editor.setGravity(Gravity.TOP);
         editor.setTextSize(16);
         editor.setPadding(12, 12, 12, 12);
         editor.setBackgroundColor(Color.rgb(30, 38, 55));
 
         editor.setText(
-            "اطبع \"مرحبا بك في لغة AMINE\"\n" +
-            "كرر 3 \"أنا أتعلم البرمجة\""
+            "اطبع \"مرحبا بك في AMINE 2.0\"\n" +
+            "كرر 3 \"أنا أتعلم البرمجة\"\n"
         );
 
-        LinearLayout.LayoutParams ep =
-            new LinearLayout.LayoutParams(-1, 0, 1);
-        ep.setMargins(0, 20, 0, 15);
-        layout.addView(editor, ep);
+        layout.addView(editor,
+            new LinearLayout.LayoutParams(-1, 0, 1));
+
+        LinearLayout buttons = new LinearLayout(this);
+        buttons.setOrientation(0);
 
         Button run = new Button(this);
-        run.setText("▶ تشغيل الكود");
-        layout.addView(run);
+        run.setText("▶ تشغيل");
+        buttons.addView(run,
+            new LinearLayout.LayoutParams(0, -2, 1));
 
-        TextView outputTitle = new TextView(this);
-        outputTitle.setText("نتائج التنفيذ:");
-        outputTitle.setTextColor(Color.rgb(0, 220, 160));
-        outputTitle.setTextSize(18);
-        layout.addView(outputTitle);
+        Button save = new Button(this);
+        save.setText("حفظ");
+        buttons.addView(save,
+            new LinearLayout.LayoutParams(0, -2, 1));
 
-        result = new TextView(this);
-        result.setTextColor(Color.WHITE);
-        result.setTextSize(15);
-        result.setPadding(12, 15, 12, 15);
-        result.setBackgroundColor(Color.rgb(30, 38, 55));
+        Button open = new Button(this);
+        open.setText("فتح");
+        buttons.addView(open,
+            new LinearLayout.LayoutParams(0, -2, 1));
+
+        layout.addView(buttons);
+
+        TextView label = new TextView(this);
+        label.setText("نتائج التنفيذ");
+        label.setTextColor(green);
+        label.setTextSize(18);
+        layout.addView(label);
 
         ScrollView scroll = new ScrollView(this);
-        scroll.addView(result);
 
+        output = new TextView(this);
+        output.setTextColor(Color.WHITE);
+        output.setTextSize(15);
+        output.setPadding(12, 12, 12, 12);
+        output.setBackgroundColor(Color.rgb(30, 38, 55));
+
+        scroll.addView(output);
         layout.addView(scroll,
             new LinearLayout.LayoutParams(-1, 150));
 
-        run.setOnClickListener(v -> executeCode());
+        run.setOnClickListener(v -> execute());
+        save.setOnClickListener(v -> saveCode());
+        open.setOnClickListener(v -> openCode());
 
         setContentView(layout);
     }
 
-    private void executeCode() {
-
-        String code = editor.getText().toString();
-        StringBuilder output = new StringBuilder();
-
-        String[] lines = code.split("\\r?\\n");
+    void execute() {
+        String[] lines = editor.getText().toString().split("\\n");
+        StringBuilder result = new StringBuilder();
 
         try {
             for (String line : lines) {
-
                 line = line.trim();
 
                 if (line.isEmpty()) continue;
 
                 if (line.startsWith("اطبع ")) {
-
-                    String text = line.substring(5).trim();
-                    output.append(readText(text)).append("\n");
-
-                } else if (line.startsWith("كرر ")) {
-
+                    result.append(read(line.substring(5))).append("\n");
+                }
+                else if (line.startsWith("كرر ")) {
                     String rest = line.substring(4).trim();
                     int space = rest.indexOf(' ');
 
-                    if (space == -1) {
-                        throw new Exception("صيغة أمر كرر غير صحيحة");
-                    }
+                    if (space < 1)
+                        throw new Exception("صيغة كرر غير صحيحة");
 
                     int count = Integer.parseInt(
-                        rest.substring(0, space)
-                    );
+                        rest.substring(0, space));
 
-                    String text = readText(
-                        rest.substring(space + 1).trim()
-                    );
+                    if (count < 1 || count > 100)
+                        throw new Exception("التكرار بين 1 و100");
 
-                    if (count < 1 || count > 100) {
-                        throw new Exception(
-                            "التكرار يجب أن يكون بين 1 و100"
-                        );
-                    }
+                    String value = read(rest.substring(space + 1));
 
                     for (int i = 0; i < count; i++) {
-                        output.append(text).append("\n");
+                        result.append(value).append("\n");
                     }
-
-                } else {
-                    throw new Exception(
-                        "أمر غير معروف: " + line
-                    );
+                }
+                else {
+                    throw new Exception("أمر غير معروف: " + line);
                 }
             }
 
-            result.setText(output.toString());
+            output.setText(result.toString());
 
         } catch (Exception e) {
-            result.setText("خطأ في الكود:\n" + e.getMessage());
+            output.setText("خطأ: " + e.getMessage());
         }
     }
 
-    private String readText(String text) {
+    String read(String text) {
+        text = text.trim();
 
-        if (text.startsWith("\"") &&
-            text.endsWith("\"") &&
-            text.length() >= 2) {
-
+        if (text.length() >= 2 &&
+            text.startsWith("\"") &&
+            text.endsWith("\"")) {
             return text.substring(1, text.length() - 1);
         }
 
         return text;
+    }
+
+    void saveCode() {
+        try {
+            File file = new File(getFilesDir(), "amine.am");
+            FileWriter writer = new FileWriter(file);
+            writer.write(editor.getText().toString());
+            writer.close();
+
+            output.setText("تم حفظ المشروع بنجاح!");
+
+        } catch (Exception e) {
+            output.setText("تعذر الحفظ: " + e.getMessage());
+        }
+    }
+
+    void openCode() {
+        try {
+            File file = new File(getFilesDir(), "amine.am");
+
+            if (!file.exists()) {
+                output.setText("لا يوجد مشروع محفوظ");
+                return;
+            }
+
+            BufferedReader reader = new BufferedReader(
+                new FileReader(file));
+
+            StringBuilder code = new StringBuilder();
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+                code.append(line).append("\n");
+            }
+
+            reader.close();
+            editor.setText(code.toString());
+            output.setText("تم فتح المشروع!");
+
+        } catch (Exception e) {
+            output.setText("خطأ في فتح المشروع");
+        }
     }
 }
