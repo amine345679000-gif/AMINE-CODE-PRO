@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.view.Gravity;
-import android.view.View;
 import android.widget.*;
 
 public class MainActivity extends Activity {
@@ -40,12 +39,10 @@ public class MainActivity extends Activity {
         editor.setMinLines(8);
         editor.setBackgroundColor(Color.rgb(30, 38, 55));
 
-        LinearLayout.LayoutParams editorParams =
-            new LinearLayout.LayoutParams(
-                -1, 0, 1
-            );
-        editorParams.setMargins(0, 25, 0, 20);
-        layout.addView(editor, editorParams);
+        LinearLayout.LayoutParams params =
+            new LinearLayout.LayoutParams(-1, 0, 1);
+        params.setMargins(0, 25, 0, 20);
+        layout.addView(editor, params);
 
         Button run = new Button(this);
         run.setText("تشغيل");
@@ -64,14 +61,10 @@ public class MainActivity extends Activity {
             if (code.trim().isEmpty()) {
                 result.setText("اكتب كوداً أولاً!");
             } else {
-                result.setText(
-                    "تم استلام الكود بنجاح!\n" +
-                    "محرك لغة AMINE قيد التطوير."
-                );
+                result.setText("تم استلام الكود بنجاح!");
             }
         });
 
         setContentView(layout);
     }
 }
-
